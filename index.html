@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-skin="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,7 +21,8 @@
       --grid: rgba(148, 163, 184, 0.12);
       --axis: rgba(226, 232, 240, 0.45);
     }
-    [data-theme="light"] {
+    [data-skin="light"] {
+      color-scheme: light;
       --bg: #f1f5f9;
       --bg-grad-1: rgba(2, 132, 199, 0.10);
       --bg-grad-2: rgba(124, 58, 237, 0.10);
@@ -37,6 +38,12 @@
       --grid: rgba(15, 23, 42, 0.08);
       --axis: rgba(15, 23, 42, 0.45);
     }
+:root { color-scheme: dark; }
+    [data-skin="neon"] { --bg:#05000d; --card:#140524d9; --card-inner:#08010fcc; --text:#fdf4ff; --muted:#c4a7d9; --accent:#00ffd5; --secondary:#ff2bd6; --accent-glow:#00ffd573; --secondary-glow:#ff2bd673; --bg-grad-1:#00ffd522; --bg-grad-2:#ff2bd62b; --border:#00ffd538; --grid:#c4a7d922; --axis:#c4a7d999; }
+    [data-skin="sunset"] { --bg:#1f0f1f; --card:#35192cd9; --card-inner:#190b18cc; --text:#fff3e8; --muted:#d9ada5; --accent:#ff9f43; --secondary:#ff5d8f; --accent-glow:#ff9f4373; --secondary-glow:#ff5d8f73; --bg-grad-1:#ff9f4333; --bg-grad-2:#ff5d8f2b; --border:#ff9f4338; --grid:#d9ada522; --axis:#d9ada599; }
+    [data-skin="forest"] { --bg:#071410; --card:#0f261ed9; --card-inner:#05100ccc; --text:#ecfdf3; --muted:#9bbfac; --accent:#4ade80; --secondary:#facc15; --accent-glow:#4ade8073; --secondary-glow:#facc1573; --bg-grad-1:#4ade8026; --bg-grad-2:#facc151c; --border:#4ade8038; --grid:#9bbfac22; --axis:#9bbfac99; }
+    [data-skin="ocean"] { --bg:#031525; --card:#07263fd9; --card-inner:#02101ccc; --text:#eaf8ff; --muted:#8fb8d0; --accent:#22d3ee; --secondary:#60a5fa; --accent-glow:#22d3ee73; --secondary-glow:#60a5fa73; --bg-grad-1:#22d3ee2e; --bg-grad-2:#60a5fa2b; --border:#22d3ee38; --grid:#8fb8d022; --axis:#8fb8d099; }
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body {
       background-color: var(--bg);
@@ -192,6 +199,19 @@
     .section-title { font-size: 1.35rem; margin: 2.25rem 0 1rem; }
     .formulas { font-family: ui-monospace, Menlo, monospace; font-size: .9rem; line-height: 1.9; }
     select { width: 100%; padding: .5rem; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .toolbar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+    .toolbar select { width:auto; }
+    nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.25rem; }
+    nav button { border-radius:999px; }
+    .hero { position:relative; border-radius:22px; overflow:hidden; border:1px solid var(--border); background:var(--card-inner); margin-bottom:1.25rem; }
+    .hero canvas { height:340px; border:0; background:none; }
+    .hero-copy { position:absolute; inset:0 auto 0 0; display:flex; flex-direction:column; justify-content:center; padding:1.5rem; max-width:26rem; pointer-events:none; }
+    .hero-copy h2 { font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.15; text-wrap:balance; text-shadow:0 2px 18px var(--bg); }
+    .hero-copy p { color:var(--text); margin-top:.75rem; text-shadow:0 0 8px var(--bg),0 0 8px var(--bg); }
+    @media (max-width:700px) { .hero canvas { height:420px; } .hero-copy { inset:0 0 auto 0; justify-content:flex-start; } }
+    .sec { scroll-margin-top:1rem; }
+    .sec canvas { height:380px; }
+    .note { color:var(--muted); margin:-.5rem 0 1rem; max-width:65ch; }
     footer { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; text-align: center; }
     canvas {
       width: 100%;
@@ -246,13 +266,16 @@
         <h1 data-i18n="title">2D Vector &amp; Rotation Matrix Studio</h1>
         <p class="subtitle" data-i18n="subtitle">Real-time orthogonal transformation R(θ)v, inner product &amp; Euclidean norm</p>
       </div>
-      <div class="top-actions">
-        <button id="langBtn" type="button">🌐 TR / EN</button>
-        <button id="themeBtn" type="button">☀️ Light</button>
+      <div class="toolbar">
+        <label>🌐 <select id="langSel" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="ja">日本語</option></select></label>
+        <label>🎨 <select id="skinSel" aria-label="Theme"><option value="dark" data-i18n="thDark">Dark</option><option value="light" data-i18n="thLight">Light</option><option value="neon" data-i18n="thNeon">Neon</option><option value="sunset" data-i18n="thSunset">Sunset</option><option value="forest" data-i18n="thForest">Forest</option><option value="ocean" data-i18n="thOcean">Ocean</option></select></label>
+        <button id="animBtn" type="button"></button>
       </div>
     </header>
+    <nav><button type="button" data-go="s-vec" data-i18n="navVec"></button><button type="button" data-go="s-proj" data-i18n="navProj"></button><button type="button" data-go="s-four" data-i18n="navFour"></button><button type="button" data-go="s-pend" data-i18n="navPend"></button><button type="button" data-go="s-kep" data-i18n="navKep"></button></nav>
+    <div class="hero"><canvas id="hero" aria-hidden="true"></canvas><div class="hero-copy"><h2 data-i18n="heroTitle"></h2><p data-i18n="heroText"></p></div></div>
 
-    <div class="layout">
+    <div class="layout sec" id="s-vec">
       <div class="card">
         <h2 data-i18n="controls">Parameters &amp; Controls</h2>
 
@@ -347,7 +370,7 @@
         </div>
       </div>
     </div>
-    <h2 class="section-title" data-i18n="pTitle">Physics: Projectile Motion</h2>
+    <h2 class="section-title sec" id="s-proj" data-i18n="pTitle">Physics: Projectile Motion</h2>
     <div class="layout">
       <div class="card">
         <h2 data-i18n="controls">Parameters &amp; Controls</h2>
@@ -367,6 +390,9 @@
         <div class="metrics"><div class="metric"><div class="metric-label" data-i18n="tLabel">Flight time T</div><div class="metric-val" id="tOut"></div></div><div class="metric"><div class="metric-label" data-i18n="hLabel">Max height H</div><div class="metric-val" id="hOut"></div></div><div class="metric"><div class="metric-label" data-i18n="rLabel">Range R</div><div class="metric-val" id="rOut"></div></div></div>
       </div>
     </div>
+    <h2 class="section-title sec" id="s-four" data-i18n="fTitle"></h2><p class="note" data-i18n="fText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="terms"></span><strong id="termsVal"></strong></div><input id="terms" type="range" min="1" max="25" step="1" value="5"></div><div class="slider-group"><div class="slider-label"><span data-i18n="wave"></span></div><select id="wave"><option value="square" data-i18n="square"></option><option value="saw" data-i18n="saw"></option><option value="tri" data-i18n="tri"></option></select></div><div class="matrix-box formulas">f(t) = Σ aₖ sin(kωt)</div></div><div class="card"><canvas id="four" role="img" aria-label="four simulation"></canvas></div></div>
+<h2 class="section-title sec" id="s-pend" data-i18n="dTitle"></h2><p class="note" data-i18n="dText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="a1"></span><strong id="a1Val"></strong></div><input id="a1" type="range" min="-180" max="180" step="1" value="120"></div><div class="slider-group"><div class="slider-label"><span data-i18n="a2"></span><strong id="a2Val"></strong></div><input id="a2" type="range" min="-180" max="180" step="1" value="-20"></div><div class="btn-row"><button class="primary" id="restart" type="button" data-i18n="restart"></button></div></div><div class="card"><canvas id="pend" role="img" aria-label="pend simulation"></canvas></div></div>
+<h2 class="section-title sec" id="s-kep" data-i18n="kTitle"></h2><p class="note" data-i18n="kText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="ecc"></span><strong id="eccVal"></strong></div><input id="ecc" type="range" min="0" max="0.85" step="0.01" value="0.55"></div><div class="matrix-box formulas">M = E − e sin E<br>r = a (1 − e cos E)<br>v² = GM (2/r − 1/a)</div><div class="metrics"><div class="metric"><div class="metric-label" data-i18n="dist"></div><div class="metric-val" id="rOutK"></div></div><div class="metric"><div class="metric-label" data-i18n="speed"></div><div class="metric-val" id="vOutK"></div></div></div></div><div class="card"><canvas id="kep" role="img" aria-label="kep simulation"></canvas></div></div>
     <footer data-i18n="foot">The launch velocity is the vector (v₀, 0) rotated by α with the matrix R(α) from the first lab.</footer>
   </div>
 
@@ -611,19 +637,6 @@
       update();
     });
 
-    document.getElementById("themeBtn").addEventListener("click", (e) => {
-      const html = document.documentElement;
-      const isDark = html.getAttribute("data-theme") === "dark";
-      html.setAttribute("data-theme", isDark ? "light" : "dark");
-      e.target.textContent = isDark ? "🌙 Dark" : "☀️ Light";
-      update();
-    });
-
-    document.getElementById("langBtn").addEventListener("click", () => {
-      lang = lang === "en" ? "tr" : "en";
-      applyLang();
-    });
-
     // Projectile motion
     const pc = document.getElementById("proj"), px = pc.getContext("2d");
     const $ = id => document.getElementById(id);
@@ -655,14 +668,164 @@
       })(start);
     });
     ["v0", "pa", "g"].forEach(id => $(id).addEventListener("input", () => { cancelAnimationFrame(pAnim); progress = 1; drawProj(); }));
-    $("themeBtn").addEventListener("click", drawProj);
+    
     window.addEventListener("resize", () => { update(); drawProj(); });
-    if (window.matchMedia("(prefers-color-scheme: light)").matches) $("themeBtn").click();
+    
     drawProj();
 
     [vxEl, vyEl, angleEl, scaleEl].forEach(el => el.addEventListener("input", update));
     applyLang();
     update();
-  </script>
+  // ---------- languages ----------
+const KEYS = "badge|title|subtitle|controls|vxLabel|vyLabel|angleLabel|scaleLabel|spinBtn|stopBtn|orthBtn|unitBtn|circleBtn|resetBtn|matTitle|canvasTitle|legOrig|legTrans|normLabel|dotLabel|cosLabel|pTitle|v0Label|paLabel|gLabel|earth|mars|moon|launch|eqTitle|traj|tLabel|hLabel|rLabel|foot|heroTitle|heroText|navVec|navProj|navFour|navPend|navKep|fTitle|fText|terms|wave|square|saw|tri|dTitle|dText|a1|a2|restart|pause|play|kTitle|kText|ecc|dist|speed|language|theme|thDark|thLight|thNeon|thSunset|thForest|thOcean".split("|");
+const base = KEYS.slice(0, 35);
+const more = {
+en: "Math & Physics, in Motion|Five live experiments. Move a slider and watch the equations respond.|Vectors|Projectile|Fourier|Chaos|Orbits|Math: Fourier Epicycles|Rotating circles add up to build a periodic wave. More terms give a closer shape.|Number of terms|Wave type|Square|Sawtooth|Triangle|Physics: Double Pendulum (Chaos)|The faint pendulum starts only 0.001 rad away. Watch the two paths separate.|First angle|Second angle|Restart|Pause animations|Play animations|Physics: Kepler Orbits|The planet moves faster near the star and sweeps equal areas in equal times.|Eccentricity (e)|Distance r / a|Relative speed|Language|Theme|Dark|Light|Neon|Sunset|Forest|Ocean",
+tr: "Hareket Halinde Matematik ve Fizik|Beş canlı deney. Bir kaydırıcıyı oynat, denklemlerin tepkisini izle.|Vektörler|Eğik Atış|Fourier|Kaos|Yörüngeler|Matematik: Fourier Çemberleri|Dönen çemberler toplanarak periyodik bir dalga oluşturur. Terim arttıkça şekil yaklaşır.|Terim sayısı|Dalga türü|Kare|Testere dişi|Üçgen|Fizik: Çift Sarkaç (Kaos)|Soluk sarkaç yalnızca 0,001 rad farkla başlar. İki yolun nasıl ayrıldığını izle.|Birinci açı|İkinci açı|Yeniden başlat|Animasyonları durdur|Animasyonları oynat|Fizik: Kepler Yörüngeleri|Gezegen yıldıza yakınken hızlanır ve eşit sürede eşit alan tarar.|Dış merkezlik (e)|Uzaklık r / a|Bağıl hız|Dil|Tema|Koyu|Açık|Neon|Gün batımı|Orman|Okyanus",
+es: "Matemáticas y física en movimiento|Cinco experimentos en vivo. Mueve un control y observa cómo responden las ecuaciones.|Vectores|Proyectil|Fourier|Caos|Órbitas|Matemáticas: epiciclos de Fourier|Círculos giratorios se suman para formar una onda periódica. Con más términos se aproxima mejor.|Número de términos|Tipo de onda|Cuadrada|Diente de sierra|Triangular|Física: péndulo doble (caos)|El péndulo tenue empieza a solo 0,001 rad. Observa cómo se separan las trayectorias.|Primer ángulo|Segundo ángulo|Reiniciar|Pausar animaciones|Reproducir animaciones|Física: órbitas de Kepler|El planeta va más rápido cerca de la estrella y barre áreas iguales en tiempos iguales.|Excentricidad (e)|Distancia r / a|Velocidad relativa|Idioma|Tema|Oscuro|Claro|Neón|Atardecer|Bosque|Océano",
+pl: "Matematyka i fizyka w ruchu|Pięć eksperymentów na żywo. Przesuń suwak i zobacz, jak reagują równania.|Wektory|Rzut ukośny|Fourier|Chaos|Orbity|Matematyka: epicykle Fouriera|Obracające się okręgi sumują się w falę okresową. Więcej wyrazów daje dokładniejszy kształt.|Liczba wyrazów|Rodzaj fali|Prostokątna|Piłokształtna|Trójkątna|Fizyka: wahadło podwójne (chaos)|Blade wahadło startuje z różnicą zaledwie 0,001 rad. Zobacz, jak tory się rozchodzą.|Pierwszy kąt|Drugi kąt|Od nowa|Wstrzymaj animacje|Włącz animacje|Fizyka: orbity Keplera|Planeta przyspiesza blisko gwiazdy i w równych czasach zakreśla równe pola.|Mimośród (e)|Odległość r / a|Prędkość względna|Język|Motyw|Ciemny|Jasny|Neon|Zachód słońca|Las|Ocean",
+ru: "Математика и физика в движении|Пять живых экспериментов. Двигайте ползунок и смотрите, как отвечают уравнения.|Векторы|Бросок|Фурье|Хаос|Орбиты|Математика: эпициклы Фурье|Вращающиеся окружности складываются в периодическую волну. Чем больше членов, тем точнее форма.|Число членов|Тип волны|Прямоугольная|Пилообразная|Треугольная|Физика: двойной маятник (хаос)|Бледный маятник стартует с разницей всего 0,001 рад. Смотрите, как расходятся траектории.|Первый угол|Второй угол|Заново|Остановить анимацию|Запустить анимацию|Физика: орбиты Кеплера|Вблизи звезды планета движется быстрее и за равное время заметает равные площади.|Эксцентриситет (e)|Расстояние r / a|Относительная скорость|Язык|Тема|Тёмная|Светлая|Неон|Закат|Лес|Океан",
+ja: "動きで学ぶ数学と物理|5つのライブ実験。スライダーを動かすと数式の変化が見えます。|ベクトル|放物運動|フーリエ|カオス|軌道|数学：フーリエの周転円|回転する円を足し合わせると周期的な波になります。項が多いほど形が近づきます。|項の数|波の種類|矩形波|のこぎり波|三角波|物理：二重振り子（カオス）|薄い振り子の初期値の差はわずか0.001 radです。軌跡が離れていく様子を見てください。|第1の角度|第2の角度|やり直す|アニメーションを停止|アニメーションを再生|物理：ケプラー軌道|惑星は恒星の近くで速くなり、同じ時間に同じ面積を掃きます。|離心率 (e)|距離 r / a|相対速度|言語|テーマ|ダーク|ライト|ネオン|夕焼け|森|海"
+};
+const first = {
+es: "Laboratorio interactivo de matemáticas y física|Estudio de vectores 2D y matrices de rotación|Transformación ortogonal R(θ)v, producto interno y norma euclídea en tiempo real|Parámetros y controles|Componente X del vector (vₓ)|Componente Y del vector (vᵧ)|Ángulo de rotación (θ)|Multiplicador escalar (k)|▶ Rotación automática|⏸ Pausa|90° ortogonal|Normalizar ||v||=1|Círculo orbital|Restablecer|Ecuación en vivo: v' = k · R(θ) · v|Plano euclídeo ℝ²|Vector original v|Vector transformado v'|Norma ||v|| / ||v'|||Producto interno (v · v')|Similitud coseno|Física: movimiento de proyectiles|Velocidad inicial (v₀)|Ángulo de lanzamiento (α)|Gravedad (g)|Tierra (9,81 m/s²)|Marte (3,72 m/s²)|Luna (1,62 m/s²)|▶ Lanzar|Ecuaciones (sin resistencia del aire, desde el suelo)|Trayectoria|Tiempo de vuelo T|Altura máxima H|Alcance R|La velocidad inicial es el vector (v₀, 0) rotado un ángulo α con la matriz R(α).",
+pl: "Interaktywne laboratorium matematyki i fizyki|Studio wektorów 2D i macierzy obrotu|Przekształcenie ortogonalne R(θ)v, iloczyn skalarny i norma euklidesowa na żywo|Parametry i sterowanie|Składowa X wektora (vₓ)|Składowa Y wektora (vᵧ)|Kąt obrotu (θ)|Mnożnik skalarny (k)|▶ Obracaj|⏸ Pauza|Kąt prosty 90°|Normalizuj ||v||=1|Okrąg orbity|Resetuj|Równanie na żywo: v' = k · R(θ) · v|Płaszczyzna euklidesowa ℝ²|Wektor wyjściowy v|Wektor przekształcony v'|Norma ||v|| / ||v'|||Iloczyn skalarny (v · v')|Podobieństwo kosinusowe|Fizyka: rzut ukośny|Prędkość początkowa (v₀)|Kąt wyrzutu (α)|Grawitacja (g)|Ziemia (9,81 m/s²)|Mars (3,72 m/s²)|Księżyc (1,62 m/s²)|▶ Wystrzel|Równania (bez oporu powietrza, rzut z ziemi)|Tor ruchu|Czas lotu T|Maks. wysokość H|Zasięg R|Prędkość początkowa to wektor (v₀, 0) obrócony o α macierzą R(α).",
+ru: "Интерактивная лаборатория математики и физики|Студия 2D-векторов и матриц поворота|Ортогональное преобразование R(θ)v, скалярное произведение и евклидова норма в реальном времени|Параметры и управление|Компонента X вектора (vₓ)|Компонента Y вектора (vᵧ)|Угол поворота (θ)|Скалярный множитель (k)|▶ Автовращение|⏸ Пауза|Перпендикуляр 90°|Нормировать ||v||=1|Окружность орбиты|Сброс|Уравнение: v' = k · R(θ) · v|Евклидова плоскость ℝ²|Исходный вектор v|Преобразованный вектор v'|Норма ||v|| / ||v'|||Скалярное произведение (v · v')|Косинусное сходство|Физика: движение тела, брошенного под углом|Начальная скорость (v₀)|Угол броска (α)|Ускорение (g)|Земля (9,81 м/с²)|Марс (3,72 м/с²)|Луна (1,62 м/с²)|▶ Бросить|Уравнения (без сопротивления воздуха, бросок с земли)|Траектория|Время полёта T|Макс. высота H|Дальность R|Начальная скорость — это вектор (v₀, 0), повёрнутый на α матрицей R(α).",
+ja: "インタラクティブ数学・物理ラボ|2Dベクトルと回転行列スタジオ|直交変換 R(θ)v、内積、ユークリッドノルムをリアルタイム表示|パラメータと操作|ベクトルのX成分 (vₓ)|ベクトルのY成分 (vᵧ)|回転角 (θ)|スカラー倍 (k)|▶ 自動回転|⏸ 一時停止|90°直交|正規化 ||v||=1|軌道円|リセット|変換式：v' = k · R(θ) · v|ユークリッド平面 ℝ²|元のベクトル v|変換後のベクトル v'|ノルム ||v|| / ||v'|||内積 (v · v')|コサイン類似度|物理：放物運動|初速度 (v₀)|打ち出し角 (α)|重力加速度 (g)|地球 (9.81 m/s²)|火星 (3.72 m/s²)|月 (1.62 m/s²)|▶ 発射|方程式（空気抵抗なし、地面から発射）|軌道|飛行時間 T|最高点 H|飛距離 R|初速度はベクトル (v₀, 0) を行列 R(α) で α 回転したものです。"
+};
+// "||v||" contains the separator, so protect it first
+const split = t => t.replace(/\|\|(v'?)\|\|/g, "‖$1‖").split("|").map(x => x.replace(/‖(v'?)‖/g, "||$1||"));
+for (const l of Object.keys(more)) {
+  dict[l] = dict[l] || {};
+  if (first[l]) split(first[l]).forEach((v, i) => dict[l][base[i]] = v);
+  split(more[l]).forEach((v, i) => dict[l][KEYS[35 + i]] = v);
+}
+
+// ---------- animated experiments ----------
+const Q = id => document.getElementById(id);
+let running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function fit(c) {
+  const d = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h];
+}
+const seen = c => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const dot = (x, p, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill(); };
+const line = (x, pts, c, w = 2, a = 1) => { x.save(); x.globalAlpha = a; x.strokeStyle = c; x.lineWidth = w; x.beginPath(); pts.forEach(p => x.lineTo(p[0], p[1])); x.stroke(); x.restore(); };
+
+// hero: rotating 3D wave surface
+let heroT = 0;
+function hero() {
+  const [x, w, h] = fit(Q("hero")), N = 26, a = heroT * 0.15;
+  const P = (i, j) => {
+    const u = i / N * 2 - 1, v = j / N * 2 - 1, r = Math.hypot(u, v);
+    const z = 0.28 * Math.sin(r * 9 - heroT * 2) / (1 + r * 1.5);
+    const X = u * Math.cos(a) - v * Math.sin(a), Y = u * Math.sin(a) + v * Math.cos(a), s = Math.min(w * 0.4, h * 1.1) / (1 + Y * 0.22);
+    return [w * (w > 700 ? 0.7 : 0.5) + X * s, h * 0.55 + (Y * 0.38 - z) * s];
+  };
+  const c1 = col("--accent"), c2 = col("--secondary");
+  for (let i = 0; i <= N; i++) {
+    const A = [], B = [];
+    for (let j = 0; j <= N; j++) { A.push(P(i, j)); B.push(P(j, i)); }
+    line(x, A, c1, 1, 0.55); line(x, B, c2, 1, 0.45);
+  }
+}
+
+// Fourier epicycles
+let ft = 0, trace = [];
+function fourier() {
+  const [x, w, h] = fit(Q("four")), n = +Q("terms").value, type = Q("wave").value;
+  const R = Math.min(h * 0.24, w * 0.14);
+  let p = [Math.max(R * 1.8, w * 0.22), h / 2], y = 0;
+  for (let i = 0; i < n; i++) {
+    let k, amp;
+    if (type === "square") { k = 2 * i + 1; amp = 4 / (Math.PI * k); }
+    else if (type === "saw") { k = i + 1; amp = 2 / (Math.PI * k) * (k % 2 ? 1 : -1); }
+    else { k = 2 * i + 1; amp = 8 / (Math.PI ** 2 * k * k) * (i % 2 ? -1 : 1); }
+    const q = [p[0] + R * amp * Math.cos(k * ft), p[1] - R * amp * Math.sin(k * ft)];
+    x.strokeStyle = col("--muted"); x.globalAlpha = 0.35; x.beginPath(); x.arc(p[0], p[1], Math.abs(R * amp), 0, 7); x.stroke(); x.globalAlpha = 1;
+    line(x, [p, q], col("--accent")); p = q; y = q[1];
+  }
+  if (running) { trace.unshift(y); trace.length = Math.min(trace.length, 600); }
+  const x0 = w * 0.48;
+  line(x, [p, [x0, y]], col("--muted"), 1, 0.6);
+  line(x, trace.map((v, i) => [x0 + i * 1.6, v]), col("--secondary"), 2.5);
+  dot(x, p, 4, col("--secondary"));
+  Q("termsVal").textContent = n;
+}
+
+// double pendulum, RK4
+let S, S2, tr1 = [], tr2 = [];
+function deriv([a, b, va, vb]) {
+  const g = 9.81, d = a - b, den = 3 - Math.cos(2 * d);
+  return [va, vb,
+    (-3 * g * Math.sin(a) - g * Math.sin(a - 2 * b) - 2 * Math.sin(d) * (vb * vb + va * va * Math.cos(d))) / den,
+    (2 * Math.sin(d) * (2 * va * va + 2 * g * Math.cos(a) + vb * vb * Math.cos(d))) / den];
+}
+function rk4(s, t) {
+  const add = (k, f) => s.map((v, i) => v + k[i] * f);
+  const k1 = deriv(s), k2 = deriv(add(k1, t / 2)), k3 = deriv(add(k2, t / 2)), k4 = deriv(add(k3, t));
+  return s.map((v, i) => v + t / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+}
+function resetPend() {
+  const a = +Q("a1").value * Math.PI / 180, b = +Q("a2").value * Math.PI / 180;
+  S = [a, b, 0, 0]; S2 = [a + 0.001, b, 0, 0]; tr1 = []; tr2 = [];
+  Q("a1Val").textContent = Q("a1").value + "°"; Q("a2Val").textContent = Q("a2").value + "°";
+}
+function pend() {
+  if (running) for (let i = 0; i < 8; i++) { S = rk4(S, 0.002); S2 = rk4(S2, 0.002); }
+  const [x, w, h] = fit(Q("pend")), L = Math.min(w, h) * 0.23, o = [w / 2, h / 2];
+  [[S2, tr2, "--secondary", 0.45], [S, tr1, "--accent", 1]].forEach(([s, tr, c, al]) => {
+    const p = [o[0] + L * Math.sin(s[0]), o[1] + L * Math.cos(s[0])], q = [p[0] + L * Math.sin(s[1]), p[1] + L * Math.cos(s[1])];
+    const rel = [(q[0] - o[0]) / L, (q[1] - o[1]) / L];
+    if (running) { tr.push(rel); if (tr.length > 350) tr.shift(); }
+    line(x, tr.map(r => [o[0] + r[0] * L, o[1] + r[1] * L]), col(c), 1.5, al * 0.7);
+    x.globalAlpha = al; line(x, [o, p, q], col("--text"), 2, al * 0.8); dot(x, p, 6, col(c)); dot(x, q, 8, col(c)); x.globalAlpha = 1;
+  });
+}
+
+// Kepler orbit
+let M = 0;
+function kepler() {
+  const e = +Q("ecc").value, [x, w, h] = fit(Q("kep"));
+  const a = Math.min(w * 0.42, h * 0.42 / Math.sqrt(1 - e * e)), b = a * Math.sqrt(1 - e * e);
+  const f = [w / 2 + a * e, h / 2];
+  const solve = m => { let E = m; for (let i = 0; i < 12; i++) E -= (E - e * Math.sin(E) - m) / (1 - e * Math.cos(E)); return E; };
+  const pos = E => [w / 2 + a * Math.cos(E), h / 2 - b * Math.sin(E)];
+  x.strokeStyle = col("--muted"); x.beginPath(); x.ellipse(w / 2, h / 2, a, b, 0, 0, 7); x.stroke();
+  const area = [f]; for (let i = 0; i <= 30; i++) area.push(pos(solve(M - 0.6 + 0.6 * i / 30)));
+  x.fillStyle = col("--accent"); x.globalAlpha = 0.25; x.beginPath(); area.forEach(p => x.lineTo(p[0], p[1])); x.fill(); x.globalAlpha = 1;
+  const E = solve(M), p = pos(E), r = 1 - e * Math.cos(E);
+  x.save(); x.shadowColor = "#ffb703"; x.shadowBlur = 30; dot(x, f, 13, "#ffb703"); x.restore();
+  line(x, [f, p], col("--secondary"), 1.5); dot(x, p, 8, col("--secondary"));
+  Q("eccVal").textContent = e.toFixed(2); Q("rOutK").textContent = r.toFixed(2); Q("vOutK").textContent = Math.sqrt(2 / r - 1).toFixed(2);
+}
+
+const scenes = [["hero", hero], ["four", fourier], ["pend", pend], ["kep", kepler]];
+function drawAll() { scenes.forEach(s => s[1]()); update(); drawProj(); }
+let last = performance.now();
+function tick(now) {
+  const d = Math.min((now - last) / 1000, 0.05); last = now;
+  if (running) { heroT += d; ft += 0.025; M += d * 0.9; }
+  scenes.forEach(([id, fn]) => { if (seen(Q(id))) fn(); });
+  requestAnimationFrame(tick);
+}
+function labels() {
+  document.documentElement.lang = lang;
+  Q("animBtn").textContent = dict[lang][running ? "pause" : "play"];
+}
+Q("langSel").addEventListener("change", e => { lang = e.target.value; applyLang(); labels(); });
+Q("skinSel").addEventListener("change", e => { document.documentElement.setAttribute("data-skin", e.target.value); try { localStorage.setItem("skin", e.target.value); } catch (_) {} drawAll(); });
+Q("animBtn").addEventListener("click", () => { running = !running; labels(); });
+["terms", "wave"].forEach(i => Q(i).addEventListener("input", () => { trace = []; fourier(); }));
+["a1", "a2"].forEach(i => Q(i).addEventListener("input", () => { resetPend(); pend(); }));
+Q("restart").addEventListener("click", () => { resetPend(); pend(); });
+Q("ecc").addEventListener("input", kepler);
+try { const k = localStorage.getItem("skin"); if (k) { Q("skinSel").value = k; document.documentElement.setAttribute("data-skin", k); } } catch (_) {}
+resetPend(); applyLang(); labels(); drawAll(); requestAnimationFrame(tick);
+
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => document.getElementById(b.dataset.go).scrollIntoView()));
+</script>
 </body>
 </html>
