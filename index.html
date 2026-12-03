@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Üniversite Matematik &amp; Vektör Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --border: #334155;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      transition: background 0.25s, color 0.25s;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    h1 { font-size: 1.6rem; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .slider-group { margin: 1.25rem 0; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .box-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    .box-val { font-size: 1.2rem; font-weight: 700; margin-top: 0.35rem; color: var(--accent); }
+    canvas {
+      width: 100%;
+      height: 260px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>2D Vektör &amp; Lineer Dönüşüm Simülatörü</h1>
+        <p class="subtitle">Üniversite Matematiği — Vektör bileşenleri, norm ve dönüşüm matrisi</p>
+      </div>
+      <button id="themeBtn" type="button">☀️ Light Mode</button>
+    </header>
+
+    <div class="card">
+      <h2>Parametre Kontrolü (Slider)</h2>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Vektör X Bileşeni (v<sub>x</sub>)</span>
+          <strong id="vxVal">3.0</strong>
+        </div>
+        <input id="vx" type="range" min="-5" max="5" step="0.5" value="3" />
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Vektör Y Bileşeni (v<sub>y</sub>)</span>
+          <strong id="vyVal">2.0</strong>
+        </div>
+        <input id="vy" type="range" min="-5" max="5" step="0.5" value="2" />
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Dönüş Açısı (θ)</span>
+          <strong id="angleVal">30°</strong>
+        </div>
+        <input id="angle" type="range" min="0" max="360" step="5" value="30" />
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="presetOrth" type="button">Dik Vektör (90°)</button>
+        <button id="presetUnit" type="button">Birim Vektör</button>
+        <button id="resetBtn" type="button">Sıfırla</button>
+      </div>
+
+      <canvas id="plot" width="760" height="260"></canvas>
+
+      <div class="grid">
+        <div class="box">
+          <div class="box-title">Öklid Normu ||v||</div>
+          <div class="box-val" id="normOut">3.61</div>
+        </div>
+        <div class="box">
+          <div class="box-title">Dönmüş Vektör v'</div>
+          <div class="box-val" id="rotOut">(1.60, 3.23)</div>
+        </div>
+        <div class="box">
+          <div class="box-title">İç Çarpım (v · v')</div>
+          <div class="box-val" id="dotOut">11.26</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const vxEl = document.getElementById("vx");
+    const vyEl = document.getElementById("vy");
+    const angleEl = document.getElementById("angle");
+    const themeBtn = document.getElementById("themeBtn");
+    const canvas = document.getElementById("plot");
+    const ctx = canvas.getContext("2d");
+
+    function update() {
+      const vx = parseFloat(vxEl.value);
+      const vy = parseFloat(vyEl.value);
+      const deg = parseFloat(angleEl.value);
+      const rad = (deg * Math.PI) / 180;
+
+      document.getElementById("vxVal").textContent = vx.toFixed(1);
+      document.getElementById("vyVal").textContent = vy.toFixed(1);
+      document.getElementById("angleVal").textContent = `${deg}°`;
+
+      const norm = Math.hypot(vx, vy);
+      const rx = vx * Math.cos(rad) - vy * Math.sin(rad);
+      const ry = vx * Math.sin(rad) + vy * Math.cos(rad);
+      const dot = vx * rx + vy * ry;
+
+      document.getElementById("normOut").textContent = norm.toFixed(2);
+      document.getElementById("rotOut").textContent = `(${rx.toFixed(2)}, ${ry.toFixed(2)})`;
+      document.getElementById("dotOut").textContent = dot.toFixed(2);
+
+      draw(vx, vy, rx, ry);
+    }
+
+    function draw(vx, vy, rx, ry) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const scale = 20;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Eksenler
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+      ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+      ctx.stroke();
+
+      // Orijinal vektör v
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + vx * scale, cy - vy * scale);
+      ctx.stroke();
+
+      // Dönmüş vektör v'
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + rx * scale, cy - ry * scale);
+      ctx.stroke();
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+    });
+
+    document.getElementById("presetOrth").addEventListener("click", () => {
+      angleEl.value = 90;
+      update();
+    });
+
+    document.getElementById("presetUnit").addEventListener("click", () => {
+      const n = Math.hypot(parseFloat(vxEl.value), parseFloat(vyEl.value)) || 1;
+      vxEl.value = (parseFloat(vxEl.value) / n).toFixed(1);
+      vyEl.value = (parseFloat(vyEl.value) / n).toFixed(1);
+      update();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      vxEl.value = 3;
+      vyEl.value = 2;
+      angleEl.value = 30;
+      update();
+    });
+
+    [vxEl, vyEl, angleEl].forEach(el => el.addEventListener("input", update));
+    update();
+  </script>
+</body>
+</html>
