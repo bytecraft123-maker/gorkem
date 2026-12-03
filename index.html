@@ -1,100 +1,236 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Üniversite Matematik &amp; Vektör Lab</title>
+  <title>2D Linear Transformation & Vector Lab</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #070b19;
+      --bg-grad-1: rgba(56, 189, 248, 0.14);
+      --bg-grad-2: rgba(168, 85, 247, 0.14);
+      --card: rgba(15, 23, 42, 0.72);
+      --card-inner: rgba(2, 6, 23, 0.55);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --border: #334155;
+      --accent-glow: rgba(56, 189, 248, 0.45);
+      --secondary: #c084fc;
+      --secondary-glow: rgba(192, 132, 252, 0.45);
+      --border: rgba(148, 163, 184, 0.18);
+      --grid: rgba(148, 163, 184, 0.12);
+      --axis: rgba(226, 232, 240, 0.45);
     }
     [data-theme="light"] {
-      --bg: #f8fafc;
-      --card: #ffffff;
+      --bg: #f1f5f9;
+      --bg-grad-1: rgba(2, 132, 199, 0.10);
+      --bg-grad-2: rgba(124, 58, 237, 0.10);
+      --card: rgba(255, 255, 255, 0.85);
+      --card-inner: rgba(241, 245, 249, 0.85);
       --text: #0f172a;
       --muted: #475569;
       --accent: #0284c7;
-      --accent-2: #4f46e5;
-      --border: #cbd5e1;
+      --accent-glow: rgba(2, 132, 199, 0.25);
+      --secondary: #7c3aed;
+      --secondary-glow: rgba(124, 58, 237, 0.25);
+      --border: rgba(15, 23, 42, 0.12);
+      --grid: rgba(15, 23, 42, 0.08);
+      --axis: rgba(15, 23, 42, 0.45);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body {
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, var(--bg-grad-1), transparent 40%),
+        radial-gradient(circle at 85% 85%, var(--bg-grad-2), transparent 40%);
       color: var(--text);
       min-height: 100vh;
       padding: 2rem 1rem;
-      transition: background 0.25s, color 0.25s;
+      transition: background-color 0.3s, color 0.3s;
     }
-    .container { max-width: 820px; margin: 0 auto; }
+    .container { max-width: 1040px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 1rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
     }
-    h1 { font-size: 1.6rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.25rem; }
+    .top-actions { display: flex; gap: 0.5rem; }
     button {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.55rem 1rem;
-      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
-      transition: 0.2s;
+      font-size: 0.88rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
     }
-    button:hover { border-color: var(--accent); }
+    button:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
     button.primary {
-      background: var(--accent);
-      color: #0f172a;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      color: #fff;
       border: none;
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
+    button.active {
+      border-color: var(--secondary);
+      box-shadow: 0 0 12px var(--secondary-glow);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 840px) { .layout { grid-template-columns: 1fr; } }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       padding: 1.5rem;
-      margin-bottom: 1.25rem;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
     }
-    .slider-group { margin: 1.25rem 0; }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slider-group { margin: 1.15rem 0; }
     .slider-label {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 0.4rem;
-      font-size: 0.95rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.9rem;
     }
-    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
+    .slider-label strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent);
     }
-    .box {
-      background: var(--bg);
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+    .matrix-box {
+      margin-top: 1.35rem;
+      background: var(--card-inner);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 1rem;
     }
-    .box-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
-    .box-val { font-size: 1.2rem; font-weight: 700; margin-top: 0.35rem; color: var(--accent); }
+    .matrix-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+    .matrix-eq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+    .mat {
+      display: inline-grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 0.35rem 0.85rem;
+      padding: 0.45rem 0.75rem;
+      border-left: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      border-radius: 6px;
+      text-align: right;
+    }
+    .vec {
+      display: inline-grid;
+      grid-template-columns: auto;
+      gap: 0.35rem;
+      padding: 0.45rem 0.65rem;
+      border-left: 2px solid var(--secondary);
+      border-right: 2px solid var(--secondary);
+      border-radius: 6px;
+      text-align: right;
+    }
+    .canvas-wrap { position: relative; }
     canvas {
       width: 100%;
-      height: 260px;
-      background: var(--bg);
+      height: 360px;
+      background: var(--card-inner);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 14px;
       display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
       margin-top: 1rem;
+    }
+    @media (max-width: 520px) { .metrics { grid-template-columns: 1fr; } }
+    .metric {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+    .metric-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .metric-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 0.3rem;
+      color: var(--accent);
     }
   </style>
 </head>
@@ -102,155 +238,363 @@
   <div class="container">
     <header>
       <div>
-        <h1>2D Vektör &amp; Lineer Dönüşüm Simülatörü</h1>
-        <p class="subtitle">Üniversite Matematiği — Vektör bileşenleri, norm ve dönüşüm matrisi</p>
+        <div class="badge" data-i18n="badge">Interactive Linear Algebra Lab</div>
+        <h1 data-i18n="title">2D Vector &amp; Rotation Matrix Studio</h1>
+        <p class="subtitle" data-i18n="subtitle">Real-time orthogonal transformation R(θ)v, inner product &amp; Euclidean norm</p>
       </div>
-      <button id="themeBtn" type="button">☀️ Light Mode</button>
+      <div class="top-actions">
+        <button id="langBtn" type="button">🌐 TR / EN</button>
+        <button id="themeBtn" type="button">☀️ Light</button>
+      </div>
     </header>
 
-    <div class="card">
-      <h2>Parametre Kontrolü (Slider)</h2>
+    <div class="layout">
+      <div class="card">
+        <h2 data-i18n="controls">Parameters &amp; Controls</h2>
 
-      <div class="slider-group">
-        <div class="slider-label">
-          <span>Vektör X Bileşeni (v<sub>x</sub>)</span>
-          <strong id="vxVal">3.0</strong>
+        <div class="slider-group">
+          <div class="slider-label">
+            <span data-i18n="vxLabel">Vector X Component (v<sub>x</sub>)</span>
+            <strong id="vxVal">3.0</strong>
+          </div>
+          <input id="vx" type="range" min="-5" max="5" step="0.2" value="3" />
         </div>
-        <input id="vx" type="range" min="-5" max="5" step="0.5" value="3" />
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span data-i18n="vyLabel">Vector Y Component (v<sub>y</sub>)</span>
+            <strong id="vyVal">2.0</strong>
+          </div>
+          <input id="vy" type="range" min="-5" max="5" step="0.2" value="2" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span data-i18n="angleLabel">Rotation Angle (θ)</span>
+            <strong id="angleVal">45°</strong>
+          </div>
+          <input id="angle" type="range" min="0" max="360" step="1" value="45" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span data-i18n="scaleLabel">Scalar Multiplier (k)</span>
+            <strong id="scaleVal">1.0×</strong>
+          </div>
+          <input id="scale" type="range" min="0.5" max="1.8" step="0.1" value="1.0" />
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" id="spinBtn" type="button" data-i18n="spinBtn">▶ Auto Rotate</button>
+          <button id="orthBtn" type="button" data-i18n="orthBtn">90° Orthogonal</button>
+          <button id="unitBtn" type="button" data-i18n="unitBtn">Normalize ||v||=1</button>
+          <button id="circleBtn" class="active" type="button" data-i18n="circleBtn">Orbit Circle</button>
+          <button id="resetBtn" type="button" data-i18n="resetBtn">Reset</button>
+        </div>
+
+        <div class="matrix-box">
+          <div class="matrix-title" data-i18n="matTitle">Live Transformation Equation: v' = k · R(θ) · v</div>
+          <div class="matrix-eq">
+            <span id="kDisplay">1.0</span>
+            <span>·</span>
+            <div class="mat">
+              <span id="m00">0.71</span><span id="m01">-0.71</span>
+              <span id="m10">0.71</span><span id="m11">0.71</span>
+            </div>
+            <div class="vec">
+              <span id="vecInX">3.0</span>
+              <span id="vecInY">2.0</span>
+            </div>
+            <span>=</span>
+            <div class="vec">
+              <span id="vecOutX">0.71</span>
+              <span id="vecOutY">3.54</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="slider-group">
-        <div class="slider-label">
-          <span>Vektör Y Bileşeni (v<sub>y</sub>)</span>
-          <strong id="vyVal">2.0</strong>
+      <div class="card">
+        <h2>
+          <span data-i18n="canvasTitle">Euclidean Plane ℝ² Visualization</span>
+          <span style="font-size:0.8rem; color:var(--muted); font-weight:500;">det(R) = 1</span>
+        </h2>
+        <div class="canvas-wrap">
+          <canvas id="plot" width="640" height="360"></canvas>
         </div>
-        <input id="vy" type="range" min="-5" max="5" step="0.5" value="2" />
-      </div>
-
-      <div class="slider-group">
-        <div class="slider-label">
-          <span>Dönüş Açısı (θ)</span>
-          <strong id="angleVal">30°</strong>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--accent); box-shadow:0 0 8px var(--accent);"></i><span data-i18n="legOrig">Original Vector v</span></span>
+          <span><i class="dot" style="background:var(--secondary); box-shadow:0 0 8px var(--secondary);"></i><span data-i18n="legTrans">Transformed Vector v'</span></span>
         </div>
-        <input id="angle" type="range" min="0" max="360" step="5" value="30" />
-      </div>
 
-      <div class="btn-row">
-        <button class="primary" id="presetOrth" type="button">Dik Vektör (90°)</button>
-        <button id="presetUnit" type="button">Birim Vektör</button>
-        <button id="resetBtn" type="button">Sıfırla</button>
-      </div>
-
-      <canvas id="plot" width="760" height="260"></canvas>
-
-      <div class="grid">
-        <div class="box">
-          <div class="box-title">Öklid Normu ||v||</div>
-          <div class="box-val" id="normOut">3.61</div>
-        </div>
-        <div class="box">
-          <div class="box-title">Dönmüş Vektör v'</div>
-          <div class="box-val" id="rotOut">(1.60, 3.23)</div>
-        </div>
-        <div class="box">
-          <div class="box-title">İç Çarpım (v · v')</div>
-          <div class="box-val" id="dotOut">11.26</div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label" data-i18n="normLabel">Norm ||v|| / ||v'||</div>
+            <div class="metric-val" id="normOut">3.61 / 3.61</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="dotLabel">Inner Product (v · v')</div>
+            <div class="metric-val" id="dotOut">9.19</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label" data-i18n="cosLabel">Cosine Similarity</div>
+            <div class="metric-val" id="cosOut">0.707</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    const dict = {
+      en: {
+        badge: "Interactive Linear Algebra Lab",
+        title: "2D Vector & Rotation Matrix Studio",
+        subtitle: "Real-time orthogonal transformation R(θ)v, inner product & Euclidean norm",
+        controls: "Parameters & Controls",
+        vxLabel: "Vector X Component (vₓ)",
+        vyLabel: "Vector Y Component (vᵧ)",
+        angleLabel: "Rotation Angle (θ)",
+        scaleLabel: "Scalar Multiplier (k)",
+        spinBtn: "▶ Auto Rotate",
+        stopBtn: "⏸ Pause",
+        orthBtn: "90° Orthogonal",
+        unitBtn: "Normalize ||v||=1",
+        circleBtn: "Orbit Circle",
+        resetBtn: "Reset",
+        matTitle: "Live Transformation Equation: v' = k · R(θ) · v",
+        canvasTitle: "Euclidean Plane ℝ² Visualization",
+        legOrig: "Original Vector v",
+        legTrans: "Transformed Vector v'",
+        normLabel: "Norm ||v|| / ||v'||",
+        dotLabel: "Inner Product (v · v')",
+        cosLabel: "Cosine Similarity"
+      },
+      tr: {
+        badge: "İnteraktif Lineer Cebir Laboratuvarı",
+        title: "2D Vektör & Dönüşüm Matrisi Stüdyosu",
+        subtitle: "Gerçek zamanlı ortogonal dönüşüm R(θ)v, iç çarpım ve Öklid normu",
+        controls: "Parametreler ve Kontroller",
+        vxLabel: "Vektör X Bileşeni (vₓ)",
+        vyLabel: "Vektör Y Bileşeni (vᵧ)",
+        angleLabel: "Dönüş Açısı (θ)",
+        scaleLabel: "Skaler Çarpan (k)",
+        spinBtn: "▶ Otomatik Döndür",
+        stopBtn: "⏸ Durdur",
+        orthBtn: "90° Dik Vektör",
+        unitBtn: "Birim Vektör ||v||=1",
+        circleBtn: "Yörünge Çemberi",
+        resetBtn: "Sıfırla",
+        matTitle: "Canlı Dönüşüm Denklemi: v' = k · R(θ) · v",
+        canvasTitle: "Öklid Düzlemi ℝ² Görselleştirmesi",
+        legOrig: "Orijinal Vektör v",
+        legTrans: "Dönüştürülmüş Vektör v'",
+        normLabel: "Norm ||v|| / ||v'||",
+        dotLabel: "İç Çarpım (v · v')",
+        cosLabel: "Kosinüs Benzerliği"
+      }
+    };
+
+    let lang = "en";
+    let spinning = false;
+    let showCircle = true;
+    let animId = null;
+
     const vxEl = document.getElementById("vx");
     const vyEl = document.getElementById("vy");
     const angleEl = document.getElementById("angle");
-    const themeBtn = document.getElementById("themeBtn");
+    const scaleEl = document.getElementById("scale");
     const canvas = document.getElementById("plot");
     const ctx = canvas.getContext("2d");
+
+    function applyLang() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[lang][key]) el.textContent = dict[lang][key];
+      });
+      document.getElementById("spinBtn").textContent = spinning ? dict[lang].stopBtn : dict[lang].spinBtn;
+    }
 
     function update() {
       const vx = parseFloat(vxEl.value);
       const vy = parseFloat(vyEl.value);
       const deg = parseFloat(angleEl.value);
+      const k = parseFloat(scaleEl.value);
       const rad = (deg * Math.PI) / 180;
+
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      const rx = k * (vx * c - vy * s);
+      const ry = k * (vx * s + vy * c);
 
       document.getElementById("vxVal").textContent = vx.toFixed(1);
       document.getElementById("vyVal").textContent = vy.toFixed(1);
       document.getElementById("angleVal").textContent = `${deg}°`;
+      document.getElementById("scaleVal").textContent = `${k.toFixed(1)}×`;
 
-      const norm = Math.hypot(vx, vy);
-      const rx = vx * Math.cos(rad) - vy * Math.sin(rad);
-      const ry = vx * Math.sin(rad) + vy * Math.cos(rad);
+      document.getElementById("kDisplay").textContent = k.toFixed(1);
+      document.getElementById("m00").textContent = c.toFixed(2);
+      document.getElementById("m01").textContent = (-s).toFixed(2);
+      document.getElementById("m10").textContent = s.toFixed(2);
+      document.getElementById("m11").textContent = c.toFixed(2);
+      document.getElementById("vecInX").textContent = vx.toFixed(1);
+      document.getElementById("vecInY").textContent = vy.toFixed(1);
+      document.getElementById("vecOutX").textContent = rx.toFixed(2);
+      document.getElementById("vecOutY").textContent = ry.toFixed(2);
+
+      const norm1 = Math.hypot(vx, vy);
+      const norm2 = Math.hypot(rx, ry);
       const dot = vx * rx + vy * ry;
+      const cosSim = norm1 && norm2 ? dot / (norm1 * norm2) : 0;
 
-      document.getElementById("normOut").textContent = norm.toFixed(2);
-      document.getElementById("rotOut").textContent = `(${rx.toFixed(2)}, ${ry.toFixed(2)})`;
+      document.getElementById("normOut").textContent = `${norm1.toFixed(2)} / ${norm2.toFixed(2)}`;
       document.getElementById("dotOut").textContent = dot.toFixed(2);
+      document.getElementById("cosOut").textContent = cosSim.toFixed(3);
 
-      draw(vx, vy, rx, ry);
+      draw(vx, vy, rx, ry, norm2);
     }
 
-    function draw(vx, vy, rx, ry) {
+    function drawArrow(cx, cy, tx, ty, color, glow, label) {
+      const headLen = 11;
+      const angle = Math.atan2(ty - cy, tx - cx);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - headLen * Math.cos(angle - Math.PI / 6), ty - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(tx - headLen * Math.cos(angle + Math.PI / 6), ty - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(label, tx + 8, ty - 8);
+      ctx.restore();
+    }
+
+    function draw(vx, vy, rx, ry, radius) {
+      const styles = getComputedStyle(document.documentElement);
+      const gridColor = styles.getPropertyValue("--grid").trim();
+      const axisColor = styles.getPropertyValue("--axis").trim();
+      const accent = styles.getPropertyValue("--accent").trim();
+      const accentGlow = styles.getPropertyValue("--accent-glow").trim();
+      const secondary = styles.getPropertyValue("--secondary").trim();
+      const secondaryGlow = styles.getPropertyValue("--secondary-glow").trim();
+
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
       const cy = h / 2;
-      const scale = 20;
+      const unit = 28;
 
       ctx.clearRect(0, 0, w, h);
 
-      // Eksenler
-      ctx.strokeStyle = "#475569";
+      // Grid
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
+      for (let x = cx % unit; x < w; x += unit) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = cy % unit; y < h; y += unit) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = axisColor;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(0, cy); ctx.lineTo(w, cy);
       ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
       ctx.stroke();
 
-      // Orijinal vektör v
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + vx * scale, cy - vy * scale);
-      ctx.stroke();
+      // Orbit circle
+      if (showCircle && radius > 0.05) {
+        ctx.save();
+        ctx.strokeStyle = secondary;
+        ctx.globalAlpha = 0.28;
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * unit, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Dönmüş vektör v'
-      ctx.strokeStyle = "#a78bfa";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + rx * scale, cy - ry * scale);
-      ctx.stroke();
+      drawArrow(cx, cy, cx + vx * unit, cy - vy * unit, accent, accentGlow, "v");
+      drawArrow(cx, cy, cx + rx * unit, cy - ry * unit, secondary, secondaryGlow, "v'");
     }
 
-    themeBtn.addEventListener("click", () => {
-      const html = document.documentElement;
-      const isDark = html.getAttribute("data-theme") === "dark";
-      html.setAttribute("data-theme", isDark ? "light" : "dark");
-      themeBtn.textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+    function loop() {
+      if (!spinning) return;
+      angleEl.value = (parseInt(angleEl.value, 10) + 1) % 361;
+      update();
+      animId = requestAnimationFrame(loop);
+    }
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      spinning = !spinning;
+      applyLang();
+      if (spinning) loop();
+      else cancelAnimationFrame(animId);
     });
 
-    document.getElementById("presetOrth").addEventListener("click", () => {
+    document.getElementById("orthBtn").addEventListener("click", () => {
       angleEl.value = 90;
+      scaleEl.value = 1.0;
       update();
     });
 
-    document.getElementById("presetUnit").addEventListener("click", () => {
+    document.getElementById("unitBtn").addEventListener("click", () => {
       const n = Math.hypot(parseFloat(vxEl.value), parseFloat(vyEl.value)) || 1;
       vxEl.value = (parseFloat(vxEl.value) / n).toFixed(1);
       vyEl.value = (parseFloat(vyEl.value) / n).toFixed(1);
+      scaleEl.value = 1.0;
+      update();
+    });
+
+    document.getElementById("circleBtn").addEventListener("click", (e) => {
+      showCircle = !showCircle;
+      e.target.classList.toggle("active", showCircle);
       update();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
+      spinning = false;
+      cancelAnimationFrame(animId);
       vxEl.value = 3;
       vyEl.value = 2;
-      angleEl.value = 30;
+      angleEl.value = 45;
+      scaleEl.value = 1.0;
+      applyLang();
       update();
     });
 
-    [vxEl, vyEl, angleEl].forEach(el => el.addEventListener("input", update));
+    document.getElementById("themeBtn").addEventListener("click", (e) => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      e.target.textContent = isDark ? "🌙 Dark" : "☀️ Light";
+      update();
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "tr" : "en";
+      applyLang();
+    });
+
+    [vxEl, vyEl, angleEl, scaleEl].forEach(el => el.addEventListener("input", update));
+    applyLang();
     update();
   </script>
 </body>
