@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vector and Projectile Lab</title>
   <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap");
     :root {
       --bg: #070b19;
       --bg-grad-1: rgba(56, 189, 248, 0.14);
@@ -212,6 +213,26 @@
     .sec { scroll-margin-top:1rem; }
     .sec canvas { height:380px; }
     .note { color:var(--muted); margin:-.5rem 0 1rem; max-width:65ch; }
+    h1, h2, .hero-copy h2 { font-family:'Space Grotesk','Inter',system-ui,sans-serif; }
+    .toolbar #langSel { display:none; }
+    .lang { position:relative; }
+    .lang > button, #langMenu button { display:flex; align-items:center; gap:.55rem; }
+    .flag { width:24px; height:16px; border-radius:3px; flex:none; box-shadow:0 0 0 1px #8886; }
+    #langMenu { position:absolute; right:0; top:calc(100% + 6px); z-index:30; display:flex; flex-direction:column; gap:2px; padding:6px; min-width:170px; background:var(--bg); border:1px solid var(--border); border-radius:14px; box-shadow:0 18px 40px #0008; }
+    #langMenu[hidden] { display:none; }
+    #langMenu button { border-color:transparent; background:transparent; }
+    #langMenu button:hover { border-color:var(--accent); }
+    @media (max-width:600px) { #langMenu { right:auto; left:0; } }
+    nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:20; padding-block:.65rem; flex-wrap:nowrap; overflow-x:auto; background:var(--bg); }
+    nav button { white-space:nowrap; }
+    #bar { position:fixed; top:env(safe-area-inset-top,0px); left:0; right:0; height:3px; z-index:40; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,var(--accent),var(--secondary)); }
+    .card { position:relative; transition:border-color .25s, box-shadow .25s; }
+    .card::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .25s; background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%), var(--accent-glow), transparent 70%); }
+    .card:hover { border-color:var(--accent); }
+    .card:hover::after { opacity:.28; }
+    #toTop { position:fixed; right:calc(16px + env(safe-area-inset-right,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:25; }
+    .sec { scroll-margin-top:4.5rem; }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
     footer { color: var(--muted); font-size: .85rem; margin-top: 1.5rem; text-align: center; }
     canvas {
       width: 100%;
@@ -259,6 +280,7 @@
   </style>
 </head>
 <body>
+  <div id="bar"></div><button type="button" id="toTop" class="primary" data-i18n="top" hidden></button>
   <div class="container">
     <header>
       <div>
@@ -267,12 +289,12 @@
         <p class="subtitle" data-i18n="subtitle">Real-time orthogonal transformation R(θ)v, inner product &amp; Euclidean norm</p>
       </div>
       <div class="toolbar">
-        <label>🌐 <select id="langSel" aria-label="Language"><option value="en">English</option><option value="tr">Turkish</option><option value="es">Español</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="ja">日本語</option></select></label>
+        <div class="lang"><button type="button" id="langBtn2" aria-expanded="false" aria-label="Language"></button><div id="langMenu" hidden></div></div><label hidden><select id="langSel" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="ja">日本語</option></select></label>
         <label>🎨 <select id="skinSel" aria-label="Theme"><option value="dark" data-i18n="thDark">Dark</option><option value="light" data-i18n="thLight">Light</option><option value="neon" data-i18n="thNeon">Neon</option><option value="sunset" data-i18n="thSunset">Sunset</option><option value="forest" data-i18n="thForest">Forest</option><option value="ocean" data-i18n="thOcean">Ocean</option></select></label>
         <button id="animBtn" type="button"></button>
       </div>
     </header>
-    <nav><button type="button" data-go="s-vec" data-i18n="navVec"></button><button type="button" data-go="s-proj" data-i18n="navProj"></button><button type="button" data-go="s-four" data-i18n="navFour"></button><button type="button" data-go="s-pend" data-i18n="navPend"></button><button type="button" data-go="s-kep" data-i18n="navKep"></button></nav>
+    <nav><button type="button" data-go="s-vec" data-i18n="navVec"></button><button type="button" data-go="s-proj" data-i18n="navProj"></button><button type="button" data-go="s-four" data-i18n="navFour"></button><button type="button" data-go="s-pend" data-i18n="navPend"></button><button type="button" data-go="s-kep" data-i18n="navKep"></button><button type="button" data-go="s-int" data-i18n="navInt"></button><button type="button" data-go="s-pi" data-i18n="navPi"></button><button type="button" data-go="s-der" data-i18n="navDer"></button></nav>
     <div class="hero"><canvas id="hero" aria-hidden="true"></canvas><div class="hero-copy"><h2 data-i18n="heroTitle"></h2><p data-i18n="heroText"></p></div></div>
 
     <div class="layout sec" id="s-vec">
@@ -393,6 +415,9 @@
     <h2 class="section-title sec" id="s-four" data-i18n="fTitle"></h2><p class="note" data-i18n="fText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="terms"></span><strong id="termsVal"></strong></div><input id="terms" type="range" min="1" max="25" step="1" value="5"></div><div class="slider-group"><div class="slider-label"><span data-i18n="wave"></span></div><select id="wave"><option value="square" data-i18n="square"></option><option value="saw" data-i18n="saw"></option><option value="tri" data-i18n="tri"></option></select></div><div class="matrix-box formulas">f(t) = Σ aₖ sin(kωt)</div></div><div class="card"><canvas id="four" role="img" aria-label="four simulation"></canvas></div></div>
 <h2 class="section-title sec" id="s-pend" data-i18n="dTitle"></h2><p class="note" data-i18n="dText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="a1"></span><strong id="a1Val"></strong></div><input id="a1" type="range" min="-180" max="180" step="1" value="120"></div><div class="slider-group"><div class="slider-label"><span data-i18n="a2"></span><strong id="a2Val"></strong></div><input id="a2" type="range" min="-180" max="180" step="1" value="-20"></div><div class="btn-row"><button class="primary" id="restart" type="button" data-i18n="restart"></button></div></div><div class="card"><canvas id="pend" role="img" aria-label="pend simulation"></canvas></div></div>
 <h2 class="section-title sec" id="s-kep" data-i18n="kTitle"></h2><p class="note" data-i18n="kText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="ecc"></span><strong id="eccVal"></strong></div><input id="ecc" type="range" min="0" max="0.85" step="0.01" value="0.55"></div><div class="matrix-box formulas">M = E − e sin E<br>r = a (1 − e cos E)<br>v² = GM (2/r − 1/a)</div><div class="metrics"><div class="metric"><div class="metric-label" data-i18n="dist"></div><div class="metric-val" id="rOutK"></div></div><div class="metric"><div class="metric-label" data-i18n="speed"></div><div class="metric-val" id="vOutK"></div></div></div></div><div class="card"><canvas id="kep" role="img" aria-label="kep simulation"></canvas></div></div>
+    <h2 class="section-title sec" id="s-int" data-i18n="iTitle"></h2><p class="note" data-i18n="iText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="freq"></span><strong id="freqVal"></strong></div><input id="freq" type="range" min="0.2" max="1.2" step="0.01" value="0.55"></div><div class="slider-group"><div class="slider-label"><span data-i18n="sep"></span><strong id="sepVal"></strong></div><input id="sep" type="range" min="5" max="80" step="1" value="34"></div></div><div class="card"><canvas id="waves" role="img" aria-label="waves simulation"></canvas></div></div>
+<h2 class="section-title sec" id="s-pi" data-i18n="piTitle"></h2><p class="note" data-i18n="piText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="metrics"><div class="metric"><div class="metric-label" data-i18n="points"></div><div class="metric-val" id="nOut"></div></div><div class="metric"><div class="metric-label" data-i18n="estimate"></div><div class="metric-val" id="piOut"></div></div><div class="metric"><div class="metric-label" data-i18n="error"></div><div class="metric-val" id="errOut"></div></div></div><div class="btn-row"><button type="button" class="primary" id="mcReset" data-i18n="reset2"></button></div></div><div class="card"><canvas id="mc" role="img" aria-label="mc simulation"></canvas></div></div>
+<h2 class="section-title sec" id="s-der" data-i18n="derTitle"></h2><p class="note" data-i18n="derText"></p><div class="layout"><div class="card"><h2 data-i18n="controls"></h2><div class="slider-group"><div class="slider-label"><span data-i18n="func"></span></div><select id="fn"><option value="sin">sin x</option><option value="par">x²/4 − 2</option><option value="cub">(x³ − 9x)/10</option></select></div><div class="slider-group"><div class="slider-label"><span data-i18n="pos"></span><strong id="xpVal"></strong></div><input id="xp" type="range" min="-5" max="5" step="0.05" value="1"></div><div class="metrics"><div class="metric"><div class="metric-label" data-i18n="value"></div><div class="metric-val" id="fOut"></div></div><div class="metric"><div class="metric-label" data-i18n="slope"></div><div class="metric-val" id="dfOut"></div></div></div></div><div class="card"><canvas id="der" role="img" aria-label="der simulation"></canvas></div></div>
     <footer data-i18n="foot">The launch velocity is the vector (v₀, 0) rotated by α with the matrix R(α) from the first lab.</footer>
   </div>
 
@@ -680,12 +705,12 @@
 const KEYS = "badge|title|subtitle|controls|vxLabel|vyLabel|angleLabel|scaleLabel|spinBtn|stopBtn|orthBtn|unitBtn|circleBtn|resetBtn|matTitle|canvasTitle|legOrig|legTrans|normLabel|dotLabel|cosLabel|pTitle|v0Label|paLabel|gLabel|earth|mars|moon|launch|eqTitle|traj|tLabel|hLabel|rLabel|foot|heroTitle|heroText|navVec|navProj|navFour|navPend|navKep|fTitle|fText|terms|wave|square|saw|tri|dTitle|dText|a1|a2|restart|pause|play|kTitle|kText|ecc|dist|speed|language|theme|thDark|thLight|thNeon|thSunset|thForest|thOcean".split("|");
 const base = KEYS.slice(0, 35);
 const more = {
-en: "Math & Physics, in Motion|Five live experiments. Move a slider and watch the equations respond.|Vectors|Projectile|Fourier|Chaos|Orbits|Math: Fourier Epicycles|Rotating circles add up to build a periodic wave. More terms give a closer shape.|Number of terms|Wave type|Square|Sawtooth|Triangle|Physics: Double Pendulum (Chaos)|The faint pendulum starts only 0.001 rad away. Watch the two paths separate.|First angle|Second angle|Restart|Pause animations|Play animations|Physics: Kepler Orbits|The planet moves faster near the star and sweeps equal areas in equal times.|Eccentricity (e)|Distance r / a|Relative speed|Language|Theme|Dark|Light|Neon|Sunset|Forest|Ocean",
-tr: "Hareket Halinde Matematik ve Fizik|Beş canlı deney. Bir kaydırıcıyı oynat, denklemlerin tepkisini izle.|Vektörler|Eğik Atış|Fourier|Kaos|Yörüngeler|Matematik: Fourier Çemberleri|Dönen çemberler toplanarak periyodik bir dalga oluşturur. Terim arttıkça şekil yaklaşır.|Terim sayısı|Dalga türü|Kare|Testere dişi|Üçgen|Fizik: Çift Sarkaç (Kaos)|Soluk sarkaç yalnızca 0,001 rad farkla başlar. İki yolun nasıl ayrıldığını izle.|Birinci açı|İkinci açı|Yeniden başlat|Animasyonları durdur|Animasyonları oynat|Fizik: Kepler Yörüngeleri|Gezegen yıldıza yakınken hızlanır ve eşit sürede eşit alan tarar.|Dış merkezlik (e)|Uzaklık r / a|Bağıl hız|Dil|Tema|Koyu|Açık|Neon|Gün batımı|Orman|Okyanus",
-es: "Matemáticas y física en movimiento|Cinco experimentos en vivo. Mueve un control y observa cómo responden las ecuaciones.|Vectores|Proyectil|Fourier|Caos|Órbitas|Matemáticas: epiciclos de Fourier|Círculos giratorios se suman para formar una onda periódica. Con más términos se aproxima mejor.|Número de términos|Tipo de onda|Cuadrada|Diente de sierra|Triangular|Física: péndulo doble (caos)|El péndulo tenue empieza a solo 0,001 rad. Observa cómo se separan las trayectorias.|Primer ángulo|Segundo ángulo|Reiniciar|Pausar animaciones|Reproducir animaciones|Física: órbitas de Kepler|El planeta va más rápido cerca de la estrella y barre áreas iguales en tiempos iguales.|Excentricidad (e)|Distancia r / a|Velocidad relativa|Idioma|Tema|Oscuro|Claro|Neón|Atardecer|Bosque|Océano",
-pl: "Matematyka i fizyka w ruchu|Pięć eksperymentów na żywo. Przesuń suwak i zobacz, jak reagują równania.|Wektory|Rzut ukośny|Fourier|Chaos|Orbity|Matematyka: epicykle Fouriera|Obracające się okręgi sumują się w falę okresową. Więcej wyrazów daje dokładniejszy kształt.|Liczba wyrazów|Rodzaj fali|Prostokątna|Piłokształtna|Trójkątna|Fizyka: wahadło podwójne (chaos)|Blade wahadło startuje z różnicą zaledwie 0,001 rad. Zobacz, jak tory się rozchodzą.|Pierwszy kąt|Drugi kąt|Od nowa|Wstrzymaj animacje|Włącz animacje|Fizyka: orbity Keplera|Planeta przyspiesza blisko gwiazdy i w równych czasach zakreśla równe pola.|Mimośród (e)|Odległość r / a|Prędkość względna|Język|Motyw|Ciemny|Jasny|Neon|Zachód słońca|Las|Ocean",
-ru: "Математика и физика в движении|Пять живых экспериментов. Двигайте ползунок и смотрите, как отвечают уравнения.|Векторы|Бросок|Фурье|Хаос|Орбиты|Математика: эпициклы Фурье|Вращающиеся окружности складываются в периодическую волну. Чем больше членов, тем точнее форма.|Число членов|Тип волны|Прямоугольная|Пилообразная|Треугольная|Физика: двойной маятник (хаос)|Бледный маятник стартует с разницей всего 0,001 рад. Смотрите, как расходятся траектории.|Первый угол|Второй угол|Заново|Остановить анимацию|Запустить анимацию|Физика: орбиты Кеплера|Вблизи звезды планета движется быстрее и за равное время заметает равные площади.|Эксцентриситет (e)|Расстояние r / a|Относительная скорость|Язык|Тема|Тёмная|Светлая|Неон|Закат|Лес|Океан",
-ja: "動きで学ぶ数学と物理|5つのライブ実験。スライダーを動かすと数式の変化が見えます。|ベクトル|放物運動|フーリエ|カオス|軌道|数学：フーリエの周転円|回転する円を足し合わせると周期的な波になります。項が多いほど形が近づきます。|項の数|波の種類|矩形波|のこぎり波|三角波|物理：二重振り子（カオス）|薄い振り子の初期値の差はわずか0.001 radです。軌跡が離れていく様子を見てください。|第1の角度|第2の角度|やり直す|アニメーションを停止|アニメーションを再生|物理：ケプラー軌道|惑星は恒星の近くで速くなり、同じ時間に同じ面積を掃きます。|離心率 (e)|距離 r / a|相対速度|言語|テーマ|ダーク|ライト|ネオン|夕焼け|森|海"
+en: "Math & Physics, in Motion|Eight live experiments. Move a slider and watch the equations respond.|Vectors|Projectile|Fourier|Chaos|Orbits|Math: Fourier Epicycles|Rotating circles add up to build a periodic wave. More terms give a closer shape.|Number of terms|Wave type|Square|Sawtooth|Triangle|Physics: Double Pendulum (Chaos)|The faint pendulum starts only 0.001 rad away. Watch the two paths separate.|First angle|Second angle|Restart|Pause animations|Play animations|Physics: Kepler Orbits|The planet moves faster near the star and sweeps equal areas in equal times.|Eccentricity (e)|Distance r / a|Relative speed|Language|Theme|Dark|Light|Neon|Sunset|Forest|Ocean",
+tr: "Hareket Halinde Matematik ve Fizik|Sekiz canlı deney. Bir kaydırıcıyı oynat, denklemlerin tepkisini izle.|Vektörler|Eğik Atış|Fourier|Kaos|Yörüngeler|Matematik: Fourier Çemberleri|Dönen çemberler toplanarak periyodik bir dalga oluşturur. Terim arttıkça şekil yaklaşır.|Terim sayısı|Dalga türü|Kare|Testere dişi|Üçgen|Fizik: Çift Sarkaç (Kaos)|Soluk sarkaç yalnızca 0,001 rad farkla başlar. İki yolun nasıl ayrıldığını izle.|Birinci açı|İkinci açı|Yeniden başlat|Animasyonları durdur|Animasyonları oynat|Fizik: Kepler Yörüngeleri|Gezegen yıldıza yakınken hızlanır ve eşit sürede eşit alan tarar.|Dış merkezlik (e)|Uzaklık r / a|Bağıl hız|Dil|Tema|Koyu|Açık|Neon|Gün batımı|Orman|Okyanus",
+es: "Matemáticas y física en movimiento|Ocho experimentos en vivo. Mueve un control y observa cómo responden las ecuaciones.|Vectores|Proyectil|Fourier|Caos|Órbitas|Matemáticas: epiciclos de Fourier|Círculos giratorios se suman para formar una onda periódica. Con más términos se aproxima mejor.|Número de términos|Tipo de onda|Cuadrada|Diente de sierra|Triangular|Física: péndulo doble (caos)|El péndulo tenue empieza a solo 0,001 rad. Observa cómo se separan las trayectorias.|Primer ángulo|Segundo ángulo|Reiniciar|Pausar animaciones|Reproducir animaciones|Física: órbitas de Kepler|El planeta va más rápido cerca de la estrella y barre áreas iguales en tiempos iguales.|Excentricidad (e)|Distancia r / a|Velocidad relativa|Idioma|Tema|Oscuro|Claro|Neón|Atardecer|Bosque|Océano",
+pl: "Matematyka i fizyka w ruchu|Osiem eksperymentów na żywo. Przesuń suwak i zobacz, jak reagują równania.|Wektory|Rzut ukośny|Fourier|Chaos|Orbity|Matematyka: epicykle Fouriera|Obracające się okręgi sumują się w falę okresową. Więcej wyrazów daje dokładniejszy kształt.|Liczba wyrazów|Rodzaj fali|Prostokątna|Piłokształtna|Trójkątna|Fizyka: wahadło podwójne (chaos)|Blade wahadło startuje z różnicą zaledwie 0,001 rad. Zobacz, jak tory się rozchodzą.|Pierwszy kąt|Drugi kąt|Od nowa|Wstrzymaj animacje|Włącz animacje|Fizyka: orbity Keplera|Planeta przyspiesza blisko gwiazdy i w równych czasach zakreśla równe pola.|Mimośród (e)|Odległość r / a|Prędkość względna|Język|Motyw|Ciemny|Jasny|Neon|Zachód słońca|Las|Ocean",
+ru: "Математика и физика в движении|Восемь живых экспериментов. Двигайте ползунок и смотрите, как отвечают уравнения.|Векторы|Бросок|Фурье|Хаос|Орбиты|Математика: эпициклы Фурье|Вращающиеся окружности складываются в периодическую волну. Чем больше членов, тем точнее форма.|Число членов|Тип волны|Прямоугольная|Пилообразная|Треугольная|Физика: двойной маятник (хаос)|Бледный маятник стартует с разницей всего 0,001 рад. Смотрите, как расходятся траектории.|Первый угол|Второй угол|Заново|Остановить анимацию|Запустить анимацию|Физика: орбиты Кеплера|Вблизи звезды планета движется быстрее и за равное время заметает равные площади.|Эксцентриситет (e)|Расстояние r / a|Относительная скорость|Язык|Тема|Тёмная|Светлая|Неон|Закат|Лес|Океан",
+ja: "動きで学ぶ数学と物理|8つのライブ実験。スライダーを動かすと数式の変化が見えます。|ベクトル|放物運動|フーリエ|カオス|軌道|数学：フーリエの周転円|回転する円を足し合わせると周期的な波になります。項が多いほど形が近づきます。|項の数|波の種類|矩形波|のこぎり波|三角波|物理：二重振り子（カオス）|薄い振り子の初期値の差はわずか0.001 radです。軌跡が離れていく様子を見てください。|第1の角度|第2の角度|やり直す|アニメーションを停止|アニメーションを再生|物理：ケプラー軌道|惑星は恒星の近くで速くなり、同じ時間に同じ面積を掃きます。|離心率 (e)|距離 r / a|相対速度|言語|テーマ|ダーク|ライト|ネオン|夕焼け|森|海"
 };
 const first = {
 es: "Laboratorio interactivo de matemáticas y física|Estudio de vectores 2D y matrices de rotación|Transformación ortogonal R(θ)v, producto interno y norma euclídea en tiempo real|Parámetros y controles|Componente X del vector (vₓ)|Componente Y del vector (vᵧ)|Ángulo de rotación (θ)|Multiplicador escalar (k)|▶ Rotación automática|⏸ Pausa|90° ortogonal|Normalizar ||v||=1|Círculo orbital|Restablecer|Ecuación en vivo: v' = k · R(θ) · v|Plano euclídeo ℝ²|Vector original v|Vector transformado v'|Norma ||v|| / ||v'|||Producto interno (v · v')|Similitud coseno|Física: movimiento de proyectiles|Velocidad inicial (v₀)|Ángulo de lanzamiento (α)|Gravedad (g)|Tierra (9,81 m/s²)|Marte (3,72 m/s²)|Luna (1,62 m/s²)|▶ Lanzar|Ecuaciones (sin resistencia del aire, desde el suelo)|Trayectoria|Tiempo de vuelo T|Altura máxima H|Alcance R|La velocidad inicial es el vector (v₀, 0) rotado un ángulo α con la matriz R(α).",
@@ -826,6 +851,102 @@ try { const k = localStorage.getItem("skin"); if (k) { Q("skinSel").value = k; d
 resetPend(); applyLang(); labels(); drawAll(); requestAnimationFrame(tick);
 
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => document.getElementById(b.dataset.go).scrollIntoView()));
+// ---------- flags + language menu ----------
+const svg = b => `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${b}</svg>`;
+const rect = (c, y = 0, h = 20) => `<rect y="${y}" width="30" height="${h}" fill="${c}"/>`;
+const star = [0,1,2,3,4].map(i => { const a = Math.PI + i * 4 * Math.PI / 5; return `${17.5 + 2.6 * Math.cos(a)},${10 + 2.6 * Math.sin(a)}`; }).join(" ");
+const LANGS = {
+  en: ["English", rect("#012169") + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.5"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.6"/>'],
+  tr: ["Turkish", rect("#E30A17") + '<circle cx="10" cy="10" r="5" fill="#fff"/><circle cx="11.3" cy="10" r="4" fill="#E30A17"/><polygon points="' + star + '" fill="#fff"/>'],
+  es: ["Spanish", rect("#AA151B") + rect("#F1BF00", 5, 10)],
+  pl: ["Polish", rect("#fff") + rect("#DC143C", 10, 10)],
+  ru: ["Russian", rect("#fff") + rect("#0039A6", 6.67, 6.67) + rect("#D52B1E", 13.34, 6.66)],
+  ja: ["Japanese", rect("#fff") + '<circle cx="15" cy="10" r="6" fill="#BC002D"/>']
+};
+const menu = Q("langMenu"), btn = Q("langBtn2");
+const show = o => { menu.hidden = !o; btn.setAttribute("aria-expanded", o); };
+const pick = l => { btn.innerHTML = svg(LANGS[l][1]) + `<span>${LANGS[l][0]}</span> ▾`; };
+for (const [l, [name, art]] of Object.entries(LANGS)) {
+  const b = document.createElement("button"); b.type = "button"; b.innerHTML = svg(art) + `<span>${name}</span>`;
+  b.onclick = () => { Q("langSel").value = l; Q("langSel").dispatchEvent(new Event("change")); pick(l); show(false); };
+  menu.appendChild(b);
+}
+btn.onclick = e => { e.stopPropagation(); show(menu.hidden); };
+document.addEventListener("click", e => { if (!menu.contains(e.target)) show(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") show(false); });
+pick("en");
+
+// ---------- new strings ----------
+const K3 = "navInt|navPi|navDer|iTitle|iText|freq|sep|piTitle|piText|points|estimate|error|reset2|derTitle|derText|func|pos|value|slope|top".split("|");
+const T3 = {
+en: "Waves|Pi|Derivative|Physics: Wave Interference|Two sources emit waves. Bright and calm bands show where they add or cancel.|Frequency|Source separation|Math: Estimating π with Random Points|The share of random points inside the quarter circle approaches π/4.|Points|Estimate of π|Error|Start over|Math: Derivative Explorer|The tangent line shows the slope of the function at the chosen point.|Function|Position x|Value f(x)|Slope f′(x)|Back to top",
+tr: "Dalgalar|Pi|Türev|Fizik: Dalga Girişimi|İki kaynak dalga yayar. Parlak ve sakin bantlar dalgaların güçlendiği veya söndüğü yerleri gösterir.|Frekans|Kaynaklar arası mesafe|Matematik: Rastgele Noktalarla π Tahmini|Çeyrek çemberin içine düşen noktaların oranı π/4 değerine yaklaşır.|Nokta sayısı|π tahmini|Hata|Baştan başla|Matematik: Türev Kaşifi|Teğet doğrusu seçilen noktada fonksiyonun eğimini gösterir.|Fonksiyon|x konumu|f(x) değeri|Eğim f′(x)|Başa dön",
+es: "Ondas|Pi|Derivada|Física: interferencia de ondas|Dos fuentes emiten ondas. Las bandas brillantes y tranquilas muestran dónde se suman o se anulan.|Frecuencia|Separación de fuentes|Matemáticas: estimar π con puntos aleatorios|La fracción de puntos dentro del cuarto de círculo se acerca a π/4.|Puntos|Estimación de π|Error|Empezar de nuevo|Matemáticas: explorador de derivadas|La recta tangente muestra la pendiente de la función en el punto elegido.|Función|Posición x|Valor f(x)|Pendiente f′(x)|Volver arriba",
+pl: "Fale|Pi|Pochodna|Fizyka: interferencja fal|Dwa źródła wysyłają fale. Jasne i spokojne pasma pokazują, gdzie się wzmacniają lub wygaszają.|Częstotliwość|Odległość źródeł|Matematyka: szacowanie π losowymi punktami|Udział punktów wewnątrz ćwiartki koła zbliża się do π/4.|Punkty|Przybliżenie π|Błąd|Zacznij od nowa|Matematyka: badanie pochodnej|Styczna pokazuje nachylenie funkcji w wybranym punkcie.|Funkcja|Położenie x|Wartość f(x)|Nachylenie f′(x)|Na górę",
+ru: "Волны|Пи|Производная|Физика: интерференция волн|Два источника излучают волны. Яркие и спокойные полосы показывают, где они усиливаются или гасятся.|Частота|Расстояние между источниками|Математика: оценка π случайными точками|Доля точек внутри четверти круга приближается к π/4.|Точки|Оценка π|Ошибка|Начать заново|Математика: исследование производной|Касательная показывает наклон функции в выбранной точке.|Функция|Положение x|Значение f(x)|Наклон f′(x)|Наверх",
+ja: "波|円周率|微分|物理：波の干渉|2つの波源が波を出します。明るい帯と静かな帯は、強め合う場所と打ち消し合う場所です。|周波数|波源の間隔|数学：乱数でπを推定|四分円の内側に入る点の割合は π/4 に近づきます。|点の数|πの推定値|誤差|最初から|数学：微分エクスプローラー|接線は選んだ点での関数の傾きを示します。|関数|位置 x|値 f(x)|傾き f′(x)|上へ戻る"
+};
+for (const l in T3) T3[l].split("|").forEach((v, i) => dict[l][K3[i]] = v);
+
+// ---------- wave interference ----------
+const off = document.createElement("canvas"); off.width = 150; off.height = 100;
+const rgb = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+function waves() {
+  const o = off.getContext("2d"), im = o.createImageData(150, 100), f = +Q("freq").value, d = +Q("sep").value;
+  const A = rgb(col("--accent")), B = rgb(col("--secondary"));
+  for (let y = 0; y < 100; y++) for (let x = 0; x < 150; x++) {
+    const v = (Math.sin(Math.hypot(x - 75 + d / 2, y - 50) * f - heroT * 5) + Math.sin(Math.hypot(x - 75 - d / 2, y - 50) * f - heroT * 5)) / 2;
+    const c = v > 0 ? A : B, i = (y * 150 + x) * 4;
+    im.data.set([c[0], c[1], c[2], Math.abs(v) * 255], i);
+  }
+  o.putImageData(im, 0, 0);
+  const [x, w, h] = fit(Q("waves")), s = Math.max(w / 150, h / 100);
+  x.drawImage(off, (w - 150 * s) / 2, (h - 100 * s) / 2, 150 * s, 100 * s);
+  Q("freqVal").textContent = f.toFixed(2); Q("sepVal").textContent = d;
+}
+// ---------- Monte Carlo pi ----------
+let pts = [], inside = 0, total = 0;
+function monte() {
+  if (running && total < 20000) for (let i = 0; i < 12; i++) { const p = [Math.random(), Math.random()]; total++; if (p[0] ** 2 + p[1] ** 2 <= 1) inside++; pts.push(p); }
+  const [x, w, h] = fit(Q("mc")), s = Math.min(w, h) - 30, ox = (w - s) / 2, oy = (h - s) / 2;
+  x.strokeStyle = col("--muted"); x.strokeRect(ox, oy, s, s); x.beginPath(); x.arc(ox, oy + s, s, -Math.PI / 2, 0); x.stroke();
+  const a = col("--accent"), b = col("--secondary");
+  pts.slice(-4000).forEach(p => { x.fillStyle = p[0] ** 2 + p[1] ** 2 <= 1 ? a : b; x.fillRect(ox + p[0] * s, oy + s - p[1] * s, 2, 2); });
+  if (pts.length > 4000) pts = pts.slice(-4000);
+  const est = total ? 4 * inside / total : 0;
+  Q("nOut").textContent = total; Q("piOut").textContent = total ? est.toFixed(4) : "…"; Q("errOut").textContent = total ? Math.abs(est - Math.PI).toFixed(4) : "…";
+}
+// ---------- derivative ----------
+const F = { sin: [Math.sin, Math.cos], par: [t => t * t / 4 - 2, t => t / 2], cub: [t => (t ** 3 - 9 * t) / 10, t => (3 * t * t - 9) / 10] };
+function deriv2() {
+  const [f, df] = F[Q("fn").value], p = +Q("xp").value, [x, w, h] = fit(Q("der")), k = Math.min(w / 11, h / 8);
+  const P = (u, v) => [w / 2 + u * k, h / 2 - v * k];
+  line(x, [P(-9, 0), P(9, 0)], col("--axis"), 1); line(x, [P(0, -8), P(0, 8)], col("--axis"), 1);
+  const c = []; for (let u = -5.5; u <= 5.5; u += 0.05) c.push(P(u, f(u)));
+  line(x, c, col("--accent"), 3); line(x, [P(p - 2, f(p) - 2 * df(p)), P(p + 2, f(p) + 2 * df(p))], col("--secondary"), 2.5);
+  dot(x, P(p, f(p)), 6, col("--text"));
+  Q("xpVal").textContent = p.toFixed(2); Q("fOut").textContent = f(p).toFixed(3); Q("dfOut").textContent = df(p).toFixed(3);
+}
+const added = [["waves", waves], ["mc", monte], ["der", deriv2]];
+scenes.push(...added);
+["freq", "sep"].forEach(i => Q(i).addEventListener("input", waves));
+["fn", "xp"].forEach(i => Q(i).addEventListener("input", deriv2));
+Q("mcReset").onclick = () => { pts = []; inside = total = 0; monte(); };
+
+// ---------- modern touches ----------
+addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  Q("bar").style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  Q("toTop").hidden = scrollY < 500;
+  let cur = ""; document.querySelectorAll(".sec").forEach(s => { if (s.getBoundingClientRect().top < 180) cur = s.id; });
+  document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("active", b.dataset.go === cur));
+}, { passive: true });
+Q("toTop").onclick = () => scrollTo({ top: 0 });
+document.addEventListener("pointermove", e => {
+  const c = e.target.closest(".card"); if (!c) return; const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px");
+});
+applyLang(); labels(); drawAll();
 </script>
 </body>
 </html>
