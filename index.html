@@ -277,24 +277,33 @@
       margin-top: 0.3rem;
       color: var(--accent);
     }
+    header { display:block; }
+    .toolbar { justify-content:flex-end; margin-bottom:.75rem; }
+    #langBtn2 { width:10rem; height:2.75rem; justify-content:center; }
+    .toolbar #skinSel { width:10.5rem; height:2.75rem; }
+    #animBtn { width:15rem; height:2.75rem; padding-inline:.4rem; white-space:nowrap; overflow:hidden; font-size:.82rem; }
+    nav { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:.4rem; overflow:visible; }
+    nav button { height:2.75rem; padding:0 .2rem; white-space:normal; line-height:1.1; font-size:.8rem; overflow-wrap:anywhere; }
+    @media (max-width:700px) { .toolbar { justify-content:center; } nav { grid-template-columns:repeat(4,minmax(0,1fr)); } nav button { height:2.4rem; font-size:.72rem; } .sec { scroll-margin-top:7rem; } }
   </style>
 </head>
 <body>
   <div id="bar"></div><button type="button" id="toTop" class="primary" data-i18n="top" hidden></button>
   <div class="container">
+    <div class="toolbar">
+        <div class="lang"><button type="button" id="langBtn2" aria-expanded="false" aria-label="Language"></button><div id="langMenu" hidden></div></div><label hidden><select id="langSel" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="ja">日本語</option></select></label>
+        <label>🎨 <select id="skinSel" aria-label="Theme"><option value="dark" data-i18n="thDark">Dark</option><option value="light" data-i18n="thLight">Light</option><option value="neon" data-i18n="thNeon">Neon</option><option value="sunset" data-i18n="thSunset">Sunset</option><option value="forest" data-i18n="thForest">Forest</option><option value="ocean" data-i18n="thOcean">Ocean</option></select></label>
+        <button id="animBtn" type="button"></button>
+      </div>
+    <nav><button type="button" data-go="s-vec" data-i18n="navVec"></button><button type="button" data-go="s-proj" data-i18n="navProj"></button><button type="button" data-go="s-four" data-i18n="navFour"></button><button type="button" data-go="s-pend" data-i18n="navPend"></button><button type="button" data-go="s-kep" data-i18n="navKep"></button><button type="button" data-go="s-int" data-i18n="navInt"></button><button type="button" data-go="s-pi" data-i18n="navPi"></button><button type="button" data-go="s-der" data-i18n="navDer"></button></nav>
     <header>
       <div>
         <div class="badge" data-i18n="badge">Interactive Math &amp; Physics Lab</div>
         <h1 data-i18n="title">2D Vector &amp; Rotation Matrix Studio</h1>
         <p class="subtitle" data-i18n="subtitle">Real-time orthogonal transformation R(θ)v, inner product &amp; Euclidean norm</p>
       </div>
-      <div class="toolbar">
-        <div class="lang"><button type="button" id="langBtn2" aria-expanded="false" aria-label="Language"></button><div id="langMenu" hidden></div></div><label hidden><select id="langSel" aria-label="Language"><option value="en">English</option><option value="tr">Türkçe</option><option value="es">Español</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="ja">日本語</option></select></label>
-        <label>🎨 <select id="skinSel" aria-label="Theme"><option value="dark" data-i18n="thDark">Dark</option><option value="light" data-i18n="thLight">Light</option><option value="neon" data-i18n="thNeon">Neon</option><option value="sunset" data-i18n="thSunset">Sunset</option><option value="forest" data-i18n="thForest">Forest</option><option value="ocean" data-i18n="thOcean">Ocean</option></select></label>
-        <button id="animBtn" type="button"></button>
-      </div>
-    </header>
-    <nav><button type="button" data-go="s-vec" data-i18n="navVec"></button><button type="button" data-go="s-proj" data-i18n="navProj"></button><button type="button" data-go="s-four" data-i18n="navFour"></button><button type="button" data-go="s-pend" data-i18n="navPend"></button><button type="button" data-go="s-kep" data-i18n="navKep"></button><button type="button" data-go="s-int" data-i18n="navInt"></button><button type="button" data-go="s-pi" data-i18n="navPi"></button><button type="button" data-go="s-der" data-i18n="navDer"></button></nav>
+      </header>
+    
     <div class="hero"><canvas id="hero" aria-hidden="true"></canvas><div class="hero-copy"><h2 data-i18n="heroTitle"></h2><p data-i18n="heroText"></p></div></div>
 
     <div class="layout sec" id="s-vec">
